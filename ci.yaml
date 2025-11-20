@@ -1,0 +1,46 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      # Partie CI Backend
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Install Backend Deps
+        run: cd app/backend && npm install
+        
+      # Scan de sécurité (Trivy)
+      - name: Security Scan Backend
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: 'app/backend'
+          format: 'table'
+          exit-code: '0' # Ne pas bloquer pour le TP, mettre 1 pour bloquer
+
+      # Construction des images (Simulée pour le TP local)
+      - name: Build Docker Images
+        run: |
+          docker build -t mon-user/backend:latest./app/backend
+          docker build -t mon-user/frontend:latest./app/frontend
+
+      # Push vers DockerHub (décommenter et configurer les secrets si besoin)
+      # - name: Login to DockerHub
+      #   uses: docker/login-action@v2
+      #   with:
+      #     username: ${{ secrets.DOCKERHUB_USERNAME }}
+      #     password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # - name: Push Images
+      #   run: |
+      #     docker push mon-user/backend:latest
+      #     docker push mon-user/frontend:latest

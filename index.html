@@ -1,0 +1,39 @@
+index.html <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TP Kubernetes</title>
+    <style>body { font-family: sans-serif; padding: 20px; }</style>
+</head>
+<body>
+    <h1>Liste des Items</h1>
+    <input type="text" id="newItem" placeholder="Nouvel item">
+    <button onclick="addItem()">Ajouter</button>
+    <ul id="list"></ul>
+
+    <script>
+        // L'URL est relative grâce à l'Ingress
+        const API_URL = "/api/items";
+
+        async function loadItems() {
+            try {
+                const res = await fetch(API_URL);
+                const items = await res.json();
+                document.getElementById('list').innerHTML = items.map(i => `<li>${i.name}</li>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function addItem() {
+            const name = document.getElementById('newItem').value;
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name})
+            });
+            document.getElementById('newItem').value = '';
+            loadItems();
+        }
+        loadItems();
+    </script>
+</body>
+</html>
